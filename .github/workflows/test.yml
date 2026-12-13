@@ -1,0 +1,27 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Rust checks
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal --component rustfmt,clippy
+          rustup override set 1.95.0
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+      - name: Isolated Rauthy integration
+        run: tests/rauthy.sh
+      - name: Check release container and HTTPS cookie flow
+        run: |
+          docker compose --env-file .env.example config -q
+          docker build -t apple-oauth-bridge:local .
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --ignore-scripts playwright@1.58.2
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROMIUM_PATH="$(command -v google-chrome)" BROWSER_TEST=1 tests/image.sh

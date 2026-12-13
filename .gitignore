@@ -1,0 +1,9 @@
+/target/
+/.cargo-cache/
+.env*
+!.env.example
+/secrets/
+*.pem
+*.p8
+*.key
+.DS_Store

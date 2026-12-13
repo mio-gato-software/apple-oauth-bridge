@@ -1,0 +1,31 @@
+[package]
+name = "apple-oauth-bridge"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+base64 = "0.22"
+jsonwebtoken = { version = "10.3", features = ["rust_crypto"] }
+rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+subtle = "2"
+tokio = { version = "1", features = ["macros", "rt", "net", "signal", "sync", "time"] }
+url = "2"
+
+[dev-dependencies]
+spow = { version = "0.7", features = ["server"] }
+rsa = "0.9"
+p256 = {version="0.13", features=["pem"]}
+rand_core = {version="0.6",features=["getrandom"]}
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1
